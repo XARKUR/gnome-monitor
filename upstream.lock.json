@@ -1,0 +1,7 @@
+{
+  "url": "https://github.com/0ry0n/Resource_Monitor",
+  "commit": "ca0c8f5c605ead1b11c27899cfd5ab19afe79973",
+  "upstream_uuid": "Resource_Monitor@Ory0n",
+  "upstream_schema": "org.gnome.shell.extensions.resource-monitor",
+  "source_status": "Git source, not an extensions.gnome.org approved release"
+}

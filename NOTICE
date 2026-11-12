@@ -1,0 +1,16 @@
+Gnome Monitor is an independent fork; not an official release by the upstream author.
+
+Resource Monitor by Giuseppe Silvestro / 0ry0n, Copyright 2018-2026.
+https://github.com/0ry0n/Resource_Monitor
+GPL-3.0-or-later. See LICENSE and AUTHORS.
+The upstream source commit is pinned in upstream.lock.json.
+
+Bundled symbolic icons are CC0; their original notices are retained in
+src/icons/COPYING-CC0.txt and src/icons/README.md.
+Translations remain attributed to their respective upstream translators.
+
+Local changes, tooling, tests and documentation:
+Copyright (C) 2026 System project contributors. GPL-3.0-or-later.
+The source fork uses its own extension UUID and GSettings namespace.
+The gettext domain and GObject type names are also isolated from upstream.
+No warranty.

@@ -1,0 +1,24 @@
+{
+  "target_shell": [
+    "48",
+    "51"
+  ],
+  "runtime_checks": {
+    "GNOME 48.7": "extension loaded successfully",
+    "GNOME 51.1": "extension loaded successfully"
+  },
+  "hardware_checks": {
+    "AMD": "usage, VRAM and temperature sampled on two devices; automatic names resolved using local PCI IDs"
+  },
+  "automated_checks": [
+    "JavaScript syntax",
+    "schema validation",
+    "GJS runtime and GPU name regression tests",
+    "icon decoding",
+    "translation compilation",
+    "temporary install/update and rollback",
+    "streamed installer archive validation",
+    "enable-state preservation"
+  ],
+  "visual_coverage": "Partial; full hardware, multi-monitor and scaling coverage pending"
+}

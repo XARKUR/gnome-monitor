@@ -1,0 +1,11 @@
+/dist/
+/build/
+/reports/
+/backups/
+__pycache__/
+*.pyc
+*.log
+*.local.json
+.env
+.env.*
+/profiles/current.json

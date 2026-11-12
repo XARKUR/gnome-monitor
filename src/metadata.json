@@ -1,0 +1,13 @@
+{
+  "name": "Gnome Monitor",
+  "uuid": "resource-monitor@system.local",
+  "description": "独立维护的资源监控扩展；CPU、内存、网络、磁盘和 GPU。",
+  "shell-version": [
+    "48",
+    "51"
+  ],
+  "gettext-domain": "resource-monitor@system.local",
+  "settings-schema": "org.gnome.shell.extensions.system-resource-monitor",
+  "version": 5,
+  "url": "https://github.com/XARKUR/gnome-monitor"
+}
