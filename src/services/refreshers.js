@@ -3,7 +3,6 @@ import { gettext as _ } from "resource:///org/gnome/shell/extensions/extension.j
 
 import { buildCpuUsageSample, parseCpuFrequencyOutput, parseLoadAverageDisplay } from "../runtime/cpu.js";
 import {
-  getBaseStorageUnit,
   getFixedDataUnitForMeasure,
 } from "../runtime/metrics.js";
 import { buildMemoryDisplay } from "../runtime/memory.js";
@@ -41,8 +40,14 @@ function resetCpuTemperatureDisplay(indicator) {
   indicator._cpuTemperatureUnit.text = indicator._thermalTemperatureUnit === "f" ? "°F" : "°C";
 }
 
+function gpuMemoryFallbackUnit(indicator) {
+  return indicator._gpuMemoryUnitType === "perc" ? "%" :
+    getFixedDataUnitForMeasure(indicator._gpuMemoryUnitMeasure === "auto" ? "g" :
+      indicator._gpuMemoryUnitMeasure, "binary");
+}
+
 function resetGpuDisplay(indicator) {
-  const memoryUnit = getBaseStorageUnit(indicator._dataScaleBase);
+  const memoryUnit = gpuMemoryFallbackUnit(indicator);
   indicator._gpuDevices.forEach((device) => {
     indicator._gpuBox.update_element_value(device.device, "--", "%", "");
     indicator._gpuBox.update_element_memory_value(device.device, "--", memoryUnit, "");
@@ -130,7 +135,6 @@ async function _readSysfsGpuSamples(indicator, descriptors) {
     memoryMonitor: indicator._gpuMemoryMonitor,
     memoryUnitType: indicator._gpuMemoryUnitType,
     memoryUnitMeasure: indicator._gpuMemoryUnitMeasure,
-    memoryScaleBase: indicator._dataScaleBase,
     temperatureUnit: indicator._thermalTemperatureUnit,
   });
 }
@@ -739,7 +743,6 @@ export function refreshGpuValue(indicator, options = {}) {
           memoryMonitor: indicator._gpuMemoryMonitor,
           memoryUnitType: indicator._gpuMemoryUnitType,
           memoryUnitMeasure: indicator._gpuMemoryUnitMeasure,
-          memoryScaleBase: indicator._dataScaleBase,
           temperatureUnit: indicator._thermalTemperatureUnit,
         });
 
@@ -784,7 +787,7 @@ export function refreshGpuValue(indicator, options = {}) {
       indicator._clearLoggedIssue("gpu-read-error");
       syncGpuVisibility(indicator);
 
-      const defaultMemoryUnit = getBaseStorageUnit(indicator._dataScaleBase);
+      const defaultMemoryUnit = gpuMemoryFallbackUnit(indicator);
       const defaultTemperatureUnit =
         indicator._thermalTemperatureUnit === "f" ? "°F" : "°C";
 

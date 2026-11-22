@@ -2249,9 +2249,7 @@ const ResourceMonitorPrefsWidget = GObject.registerClass(
       memoryGroup.add(
         this._createActionRow(
           _("Scale"),
-          this._appendDataScaleBaseHint(
-            _("Choose how numeric GPU memory values are formatted.")
-          ),
+          _("GPU memory uses IEC (1024) units independently of the global data unit base."),
           this._gpuMemoryUnitMeasureCombobox
         )
       );
@@ -3457,7 +3455,7 @@ const ResourceMonitorPrefsWidget = GObject.registerClass(
         this._getNumericOrPercentOptions()
       );
       this._gpuMemoryUnitMeasureCombobox = this._createComboBox(
-        this._getDataScaleOptions()
+        [["auto", _("Auto")], ["k", "KiB"], ["m", "MiB"], ["g", "GiB"], ["t", "TiB"]]
       );
       this._gpuMemoryMonitorCombobox = this._createComboBox(
         this._getMemoryMonitorOptions()

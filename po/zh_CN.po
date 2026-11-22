@@ -1310,3 +1310,6 @@ msgid ""
 "Available swap has dropped below %d%%. Please take action to free up memory."
 msgstr ""
 "可用交换空间已低于 %d%%，请及时释放内存。"
+
+msgid "GPU memory uses IEC (1024) units independently of the global data unit base."
+msgstr "显存使用 IEC（1024）单位，独立于全局数据单位设置。"

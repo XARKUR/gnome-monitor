@@ -28,9 +28,16 @@
     "migration": "Unique saved hardware name or legacy PCI device ID; preserve monitoring flags and custom labels; ambiguous matches do not guess.",
     "automated": "DRM renumbering, changed topology, ambiguous identical GPUs, unknown hardware, NVIDIA UUIDs, GPU temperatures, invalid entries and idempotence passed.",
     "hardware": "Arch GNOME 51.1: both PCI adapters identified, stable paths read successfully, discrete VRAM sample approximately 25.4 decimal GB, integrated VRAM approximately 0.5 decimal GB.",
-    "current_session": "Legacy running extension selection corrected; user confirmed VRAM and workload changes. v6 installed on disk; fresh Shell login still needed to load new modules.",
+    "current_session": "Legacy running extension selection corrected; v7 containing the PCI identity fix is installed on disk; fresh Shell login still needed.",
     "limits": [
       "No actual reboot or v6 GNOME Shell session verified yet. Video-only GPU utilization has not been isolated while the model is running. Identical legacy GPUs require manual reselection."
     ]
+  },
+  "gpu_memory_units": {
+    "version": 7,
+    "default": "GiB, IEC (1024^3 bytes), GPU-only; global data scale preference preserved.",
+    "supported": "NVIDIA and sysfs AMD/Intel, used/free, automatic IEC scale, missing values and percentage display.",
+    "checks": "All project checks passed; Arch real GPU sample converted to about 23.66 GiB.",
+    "runtime": "v7 installed on disk and GiB preference set; current GNOME session still loads v5 until fresh login."
   }
 }

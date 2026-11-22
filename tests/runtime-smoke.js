@@ -118,8 +118,8 @@ function testGpuParser() {
   });
   assert(numeric.length === 1, "Expected one GPU entry in numeric mode");
   assert(numeric[0].usage === 50, "GPU usage should parse correctly");
-  assert(numeric[0].memoryUnit === "KB", "GPU memory unit should be KB in k mode");
-  assertApprox(numeric[0].memoryValue, 262144, 0.001, "GPU memory value should match");
+  assert(numeric[0].memoryUnit === "KiB", "GPU memory unit should be KiB in k mode");
+  assertApprox(numeric[0].memoryValue, 256000, 0.001, "GPU memory value should match");
   assertApprox(numeric[0].temperatureValue, 40, 0.001, "GPU temperature should match");
 
   const percent = parseGpuSmiOutput(output, {
@@ -174,8 +174,8 @@ function testAmdGpuDisplay() {
   assert(entries.length === 1, "Expected one AMD entry");
   assert(entries[0].uuid === "amd:card0", "AMD id should be preserved");
   assertApprox(entries[0].usage, 42, 0.001, "AMD usage should match");
-  assertApprox(entries[0].memoryValue, 2, 0.001, "AMD memory should convert to GB");
-  assert(entries[0].memoryUnit === "GB", "AMD memory unit should be GB");
+  assertApprox(entries[0].memoryValue, 2_000_000_000 / 1024 ** 3, 0.001, "AMD memory should convert bytes to GiB independently of the global decimal base");
+  assert(entries[0].memoryUnit === "GiB", "AMD memory unit should be GiB");
   assertApprox(entries[0].temperatureValue, 55, 0.001, "AMD temperature should match");
 }
 
@@ -203,8 +203,8 @@ function testIntelGpuDisplay() {
   assert(entries.length === 1, "Expected one Intel entry");
   assert(entries[0].uuid === "intel:card1", "Intel id should be preserved");
   assertApprox(entries[0].usage, 63, 0.001, "Intel usage should match");
-  assertApprox(entries[0].memoryValue, 3, 0.001, "Intel memory should convert to GB");
-  assert(entries[0].memoryUnit === "GB", "Intel memory unit should be GB");
+  assertApprox(entries[0].memoryValue, 3_000_000_000 / 1024 ** 3, 0.001, "Intel memory should convert bytes to GiB");
+  assert(entries[0].memoryUnit === "GiB", "Intel memory unit should be GiB");
   assertApprox(entries[0].temperatureValue, 61, 0.001, "Intel temperature should match");
 }
 

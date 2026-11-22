@@ -1,8 +1,7 @@
 import {
   convertTemperature,
   convertValueToUnit,
-  getBaseStorageUnit,
-  getDataScaleFactor,
+  getFixedDataUnitForMeasure,
 } from "./metrics.js";
 
 const BYTES_PER_MIB = 1024 * 1024;
@@ -11,10 +10,11 @@ function _buildGpuDisplayEntry(raw, options) {
   const {
     memoryMonitor,
     memoryUnitType,
-    memoryUnitMeasure,
+    memoryUnitMeasure = "g",
     temperatureUnit,
-    memoryScaleBase = "decimal",
   } = options;
+  // VRAM uses IEC units independently of the global storage/network preference.
+  const memoryScaleBase = "binary";
   const {
     id,
     usage,
@@ -25,7 +25,8 @@ function _buildGpuDisplayEntry(raw, options) {
   } = raw;
 
   let memoryValue = null;
-  let memoryUnit = getBaseStorageUnit(memoryScaleBase);
+  let memoryUnit = memoryUnitType === "perc" ? "%" :
+    getFixedDataUnitForMeasure(memoryUnitMeasure === "auto" ? "g" : memoryUnitMeasure, memoryScaleBase);
   let memoryPercent = null;
 
   if (
@@ -45,7 +46,7 @@ function _buildGpuDisplayEntry(raw, options) {
       memoryValue = memoryPercent;
       memoryUnit = "%";
     } else {
-      const factor = getDataScaleFactor(memoryScaleBase);
+      const factor = 1024;
       const memoryBytes = memoryMonitor === "free" ? freeBytes : clampedUsedBytes;
       const baseValue = memoryBytes / factor;
       [memoryValue, memoryUnit] = convertValueToUnit(

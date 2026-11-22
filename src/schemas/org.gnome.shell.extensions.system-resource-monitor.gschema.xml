@@ -595,9 +595,9 @@
             <description>Chooses whether GPU memory is shown as a numeric value or percentage.</description>
         </key>
         <key name="gpumemoryunitmeasure" type="s">
-            <default>"auto"</default>
+            <default>"g"</default>
             <summary>GPU memory unit</summary>
-            <description>Selects the preferred unit used for GPU memory values when numeric mode is enabled.</description>
+            <description>Selects the IEC unit used for GPU memory values in numeric mode. Defaults to GiB independently of the global data unit base.</description>
         </key>
         <key name="gpumemorymonitor" type="s">
             <default>"used"</default>
