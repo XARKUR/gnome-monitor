@@ -8,6 +8,6 @@
   ],
   "gettext-domain": "resource-monitor@system.local",
   "settings-schema": "org.gnome.shell.extensions.system-resource-monitor",
-  "version": 5,
+  "version": 6,
   "url": "https://github.com/XARKUR/gnome-monitor"
 }

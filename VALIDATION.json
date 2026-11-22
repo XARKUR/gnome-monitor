@@ -20,5 +20,17 @@
     "streamed installer archive validation",
     "enable-state preservation"
   ],
-  "visual_coverage": "Partial; full hardware, multi-monitor and scaling coverage pending"
+  "visual_coverage": "Partial; full hardware, multi-monitor and scaling coverage pending",
+  "gpu_identity_fix": {
+    "version": 6,
+    "cause": "DRM card numbering changed across boots, causing a saved discrete GPU selection to sample the integrated GPU.",
+    "identity": "AMD/Intel PCI address; metrics read from /sys/bus/pci/devices rather than mutable DRM card paths.",
+    "migration": "Unique saved hardware name or legacy PCI device ID; preserve monitoring flags and custom labels; ambiguous matches do not guess.",
+    "automated": "DRM renumbering, changed topology, ambiguous identical GPUs, unknown hardware, NVIDIA UUIDs, GPU temperatures, invalid entries and idempotence passed.",
+    "hardware": "Arch GNOME 51.1: both PCI adapters identified, stable paths read successfully, discrete VRAM sample approximately 25.4 decimal GB, integrated VRAM approximately 0.5 decimal GB.",
+    "current_session": "Legacy running extension selection corrected; user confirmed VRAM and workload changes. v6 installed on disk; fresh Shell login still needed to load new modules.",
+    "limits": [
+      "No actual reboot or v6 GNOME Shell session verified yet. Video-only GPU utilization has not been isolated while the model is running. Identical legacy GPUs require manual reselection."
+    ]
+  }
 }

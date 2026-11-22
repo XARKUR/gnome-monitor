@@ -25,6 +25,7 @@ import Gio from "gi://Gio";
 import GLib from "gi://GLib";
 import GObject from "gi://GObject";
 import Gtk from "gi://Gtk?version=4.0";
+import {migrateGpuSettings} from "./runtime/gpuIdentity.js";
 
 import {
   ExtensionPreferences,
@@ -3642,8 +3643,10 @@ const ResourceMonitorPrefsWidget = GObject.registerClass(
 export default class ResourceMonitorExtensionPreferences extends ExtensionPreferences {
   async fillPreferencesWindow(window) {
     await refreshDiscovery();
+    const settings = this.getSettings();
+    migrateGpuSettings(settings, [...getAmdGpuDescriptors(), ...getIntelGpuDescriptors()]);
     const widget = new ResourceMonitorPrefsWidget({
-      settings: this.getSettings(),
+      settings,
       dir: this.dir,
       metadata: this.metadata,
     });

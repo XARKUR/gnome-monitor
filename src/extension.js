@@ -77,6 +77,7 @@ import {
   refreshGui,
 } from "./services/settings.js";
 import { parseSettingsArray } from "./utils/settings.js";
+import {migrateGpuSettings} from "./runtime/gpuIdentity.js";
 import {
   hasVisibleCpuFrequency,
   hasVisibleGpu,
@@ -2075,6 +2076,7 @@ export default class ResourceMonitorExtension extends Extension {
     refreshDiscovery(cancellable).then(() => {
       if (cancellable.is_cancelled() || !this._settings ||
           generation !== this._buildGeneration) return;
+      migrateGpuSettings(this._settings, [...getAmdGpuDescriptors(), ...getIntelGpuDescriptors()]);
       this._installIndicators();
     }).catch(error => {
       if (!cancellable.is_cancelled())

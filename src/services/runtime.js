@@ -1,6 +1,7 @@
 import GLib from "gi://GLib";
 import {loadFile} from "../runtime/io.js";
 import {lookupPciGpuName} from "../runtime/gpuNames.js";
+import {sysfsGpuIdentity} from "../runtime/gpuIdentity.js";
 
 // Discovery is loaded before creating Shell actors. These getters never perform
 // synchronous file reads in the Shell UI thread. Preferences use the same snapshot.
@@ -258,15 +259,20 @@ function _buildSysfsGpuDescriptors({
         return null;
       }
 
+      let deviceLink = null;
+      try { deviceLink = GLib.file_read_link(basePath); } catch (_) { /* Non-PCI device. */ }
+      const identity = sysfsGpuIdentity(vendorPrefix, card, deviceLink);
+      const metricBasePath = identity.metricBasePath ?? basePath;
+
       const usagePath = _findFirstExistingPath(
-        usageCandidates.map((candidate) => `${basePath}/${candidate}`)
+        usageCandidates.map((candidate) => `${metricBasePath}/${candidate}`)
       );
       let memoryTotalPath = null;
       let memoryUsedPath = null;
 
       for (const memoryCandidate of memoryCandidates) {
-        const totalPath = `${basePath}/${memoryCandidate.total}`;
-        const usedPath = `${basePath}/${memoryCandidate.used}`;
+        const totalPath = `${metricBasePath}/${memoryCandidate.total}`;
+        const usedPath = `${metricBasePath}/${memoryCandidate.used}`;
 
         if (
           GLib.file_test(totalPath, GLib.FileTest.EXISTS) &&
@@ -280,12 +286,14 @@ function _buildSysfsGpuDescriptors({
 
       return {
         card,
-        device: `${vendorPrefix}:${card}`,
+        device: identity.device,
+        pciAddress: identity.pciAddress,
+        deviceId: _readTextFile(`${basePath}/device`),
         name: _buildGpuDisplayName(vendorLabel, card, basePath),
         usagePath,
         memoryTotalPath,
         memoryUsedPath,
-        temperaturePath: _findGpuTemperaturePath(basePath),
+        temperaturePath: _findGpuTemperaturePath(metricBasePath),
       };
     })
     .filter(Boolean)
