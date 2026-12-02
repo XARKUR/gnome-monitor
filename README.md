@@ -1,6 +1,6 @@
 # Gnome Monitor
 
-GNOME 顶栏资源监控扩展，基于 Resource Monitor 独立维护，支持 **GNOME 48 和 51**，适用于 Debian 13 与 Arch Linux。
+GNOME 顶栏资源监控扩展，基于 Resource Monitor 独立维护，支持 **GNOME 43、48 和 51**，适用于 Debian 12、Debian 13 与 Arch Linux。
 
 ## 一键安装或更新
 
@@ -42,7 +42,7 @@ curl -fsSL https://raw.githubusercontent.com/XARKUR/gnome-monitor/main/install.s
 安装入口需要 Python 3.9+、GNOME Shell、GJS、`gsettings` 和 `glib-compile-schemas`。完整 GNOME 桌面通常已经具备这些组件。
 
 ```sh
-# Debian 13
+# Debian 12 / 13
 sudo apt install python3 gjs libglib2.0-bin
 
 # Arch Linux
@@ -81,14 +81,15 @@ python3 project.py preset --apply
 
 ```sh
 python3 project.py check
-python3 project.py package
+python3 project.py package             # GNOME 48 / 51
+python3 project.py package --shell 43  # GNOME 43
 ```
 
 开发检查另需 Node.js、GJS、GTK4 introspection 和 GLib 工具。测试使用临时目录和内存设置后端，覆盖设备解析、显卡命名、异步取消与乱序、指标转换、图标、翻译、打包及安装更新。
 
-同一份 ESM 扩展包支持 GNOME 48、51，安装器检测实际 Shell 主版本。GNOME 43、49、50 和更高的未验证版本会停止安装。
+安装器根据 GNOME Shell 主版本选择加载方式。GNOME 43 使用独立的旧式入口，GNOME 48、51 使用 ESM 入口。三个版本共用采样、界面和设置。
 
-已完成 GNOME 48.7、51.1 会话加载和 AMD 数据采样检查；完整多屏、缩放和硬件组合仍需实际验证。具体边界见 `VALIDATION.json`。
+在 Debian 12 的独立 GNOME 43.9 会话验证了顶栏采样和设置窗口，也已完成 GNOME 48.7、51.1 会话加载和 AMD 数据采样检查；完整多屏、缩放和硬件组合仍需实际验证。具体边界见 `VALIDATION.json`。
 
 ## 来源与许可
 

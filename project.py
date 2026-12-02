@@ -14,6 +14,7 @@ import sys
 import tempfile
 import zipfile
 from install_utils import extension_update, read_shell_state
+from legacy43 import generate as generate_legacy
 
 ROOT = Path(__file__).resolve().parent
 
@@ -69,8 +70,10 @@ def compile_po(source, target):
     target.write_bytes(data)
 
 
-def stage(destination):
+def stage(destination, shell_major='modern'):
     shutil.copytree(ROOT / 'src', destination)
+    if shell_major == '43':
+        generate_legacy(destination)
     for compiled in destination.rglob('gschemas.compiled'):
         compiled.unlink()
     for name in ['LICENSE', 'NOTICE', 'upstream.lock.json', 'compatibility.json']:
@@ -88,7 +91,7 @@ def profile_path():
 def check():
     meta = metadata()
     supported = json.loads((ROOT / 'compatibility.json').read_text())['supported_shell']
-    if meta['shell-version'] != supported:
+    if ['43', *meta['shell-version']] != supported:
         raise ValueError('Metadata and reviewed compatibility matrix disagree.')
     with tempfile.TemporaryDirectory(prefix='gnome-project-check-') as tmp:
         staged = Path(tmp) / 'extension'
@@ -121,14 +124,17 @@ def check():
     print(f'CHECK OK: {len(scripts)} JavaScript files; schema/preset and tests passed.')
 
 
-def package():
+def package(shell_major='modern'):
     meta = metadata()
-    output = ROOT / 'dist' / (meta['uuid'] + '.zip')
+    suffix = '-gnome43' if shell_major == '43' else ''
+    output = ROOT / 'dist' / (meta['uuid'] + suffix + '.zip')
     output.parent.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='gnome-project-package-') as tmp:
         staged = Path(tmp) / 'extension'
-        stage(staged)
-        run(['glib-compile-schemas', '--strict', '--dry-run', staged / 'schemas'])
+        stage(staged, shell_major)
+        # The GNOME 43 CLI unpacks archives without compiling their schema.
+        options = [] if shell_major == '43' else ['--dry-run']
+        run(['glib-compile-schemas', '--strict', *options, staged / 'schemas'])
         with zipfile.ZipFile(output, 'w', zipfile.ZIP_DEFLATED) as archive:
             for path in sorted(staged.rglob('*')):
                 if path.is_file():
@@ -144,7 +150,7 @@ def assert_target():
         raise RuntimeError('Run as your desktop user, without sudo.')
     version = subprocess.check_output(['gnome-shell', '--version'], text=True)
     match = re.search(r'GNOME Shell\s+(\d+)(?:\.|\s|$)', version)
-    supported = metadata()['shell-version']
+    supported = ['43', *metadata()['shell-version']]
     if not match or match.group(1) not in supported:
         raise RuntimeError('Supported GNOME Shell majors: ' + ', '.join(supported) +
                            '. Current system: ' + version.strip())
@@ -152,7 +158,7 @@ def assert_target():
 
 
 def install():
-    assert_target()
+    shell_major = assert_target()
     meta = metadata()
     enabled = ast.literal_eval(subprocess.check_output(
         ['gsettings', 'get', 'org.gnome.shell', 'enabled-extensions'], text=True).replace('@as ', ''))
@@ -167,7 +173,7 @@ def install():
         raise RuntimeError('Refusing to overwrite an extension symlink: ' + str(target))
     with tempfile.TemporaryDirectory(prefix='.stage-', dir=parent) as tmp:
         staged = Path(tmp) / meta['uuid']
-        stage(staged)
+        stage(staged, shell_major)
         run(['glib-compile-schemas', '--strict', staged / 'schemas'])
         backup = None
         if target.exists():
@@ -232,6 +238,7 @@ def main():
                         choices=['plan', 'check', 'package', 'install', 'preset', 'setup'])
     parser.add_argument('--apply', action='store_true', help='Required for install/preset')
     parser.add_argument('--dry-run', action='store_true', help='Preview setup without installing')
+    parser.add_argument('--shell', choices=['43', 'modern'], default='modern', help='Target loader for package')
     args = parser.parse_args()
     if args.dry_run and args.command != 'setup':
         parser.error('--dry-run is only supported with setup')
@@ -239,14 +246,16 @@ def main():
         parser.error('No changes made; this action requires --apply.')
     if args.command == 'plan':
         meta = metadata()
-        print(meta['name'], '\nUUID:', meta['uuid'], '\nTargets: Debian 13 / GNOME 48; Arch Linux / GNOME 51 (including 51.1)')
-        print('GNOME 48 and 51 runtime checks passed; full visual coverage is documented in VALIDATION.json.')
+        print(meta['name'], '\nUUID:', meta['uuid'], '\nTargets: GNOME 43 (legacy loader), 48 and 51 (ESM)')
+        print('See VALIDATION.json for tested desktops and hardware coverage.')
         print('Preset (GVariant values):')
         print((profile_path()).read_text())
+    elif args.command == 'package':
+        package(args.shell)
     elif args.command == 'setup':
         setup(dry_run=args.dry_run)
     else:
-        {'check': check, 'package': package, 'install': install, 'preset': preset}[args.command]()
+        {'check': check, 'install': install, 'preset': preset}[args.command]()
 
 
 if __name__ == '__main__':

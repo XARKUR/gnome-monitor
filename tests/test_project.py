@@ -74,19 +74,30 @@ class ProjectTests(unittest.TestCase):
             self.assertEqual(list(Path(tmp).iterdir()), [])
 
 
-    def test_runtime_detection_accepts_both_target_systems(self):
+    def test_runtime_detection_accepts_reviewed_shell_versions(self):
         with patch.object(project.os, 'geteuid', return_value=1000):
-            for version, major in [('48.7', '48'), ('51.1', '51')]:
+            for version, major in [('43.9', '43'), ('48.7', '48'), ('51.1', '51')]:
                 with self.subTest(version=version), patch.object(project.subprocess, 'check_output', return_value='GNOME Shell ' + version):
                     self.assertEqual(project.assert_target(), major)
-            for version in ['43.9', '49.0', '50.0', '52.0']:
+            for version in ['42.0', '49.0', '50.0', '52.0']:
                 with self.subTest(version=version), patch.object(project.subprocess, 'check_output', return_value='GNOME Shell ' + version):
                     with self.assertRaisesRegex(RuntimeError, '48, 51'):
                         project.assert_target()
 
+    def test_legacy_stage_avoids_importer_directory_collision(self):
+        with tempfile.TemporaryDirectory() as temp:
+            staged = Path(temp) / 'extension'
+            project.stage(staged, '43')
+            self.assertEqual(json.loads((staged / 'metadata.json').read_text())['shell-version'], ['43'])
+            self.assertFalse((staged / 'prefs').exists())
+            self.assertTrue((staged / 'prefsWidgets/helpers.js').is_file())
+            for module in ['monitor.js', 'preferences.js', 'prefsWidgets/helpers.js', 'services/refreshers.js']:
+                self.assertNotIn('resource:///org/gnome/', (staged / module).read_text())
+            self.assertTrue((staged / 'services/runtime.js').is_file())
+
     def test_shared_package_declares_the_reviewed_targets(self):
         self.assertEqual(project.metadata()['shell-version'], ['48', '51'])
-        self.assertEqual(json.loads((ROOT / 'compatibility.json').read_text())['supported_shell'], ['48', '51'])
+        self.assertEqual(json.loads((ROOT / 'compatibility.json').read_text())['supported_shell'], ['43', '48', '51'])
 
 
 if __name__ == '__main__':

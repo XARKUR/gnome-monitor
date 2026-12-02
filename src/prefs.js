@@ -3639,8 +3639,9 @@ const ResourceMonitorPrefsWidget = GObject.registerClass(
 );
 
 export default class ResourceMonitorExtensionPreferences extends ExtensionPreferences {
-  async fillPreferencesWindow(window) {
+  async fillPreferencesWindow(window, isOpen = () => true) {
     await refreshDiscovery();
+    if (!isOpen()) return;
     const settings = this.getSettings();
     migrateGpuSettings(settings, [...getAmdGpuDescriptors(), ...getIntelGpuDescriptors()]);
     const widget = new ResourceMonitorPrefsWidget({

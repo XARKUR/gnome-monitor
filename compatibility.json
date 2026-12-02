@@ -1,9 +1,17 @@
 {
   "supported_shell": [
+    "43",
     "48",
     "51"
   ],
   "targets": [
+    {
+      "distribution": "Debian 12",
+      "shell_major": "43",
+      "source_review": "43.9 installed resources",
+      "real_session_tested": false,
+      "runtime_loaded": true
+    },
     {
       "distribution": "Debian 13",
       "shell_major": "48",
@@ -19,7 +27,7 @@
       "runtime_loaded": true
     }
   ],
-  "selection": "One shared ESM source/package for both versions; runtime installer detects the actual Shell major.",
+  "selection": "Legacy entry points on GNOME 43; standard ESM entry points on GNOME 48/51. Runtime, settings and UI share the same implementation.",
   "reviewed_sources": {
     "48.0/calendar.js": {
       "url": "https://github.com/GNOME/gnome-shell/blob/48.0/js/ui/calendar.js",

@@ -1,4 +1,5 @@
 import GLib from "gi://GLib";
+import Gio from "gi://Gio";
 import {loadFile} from "../runtime/io.js";
 import {lookupPciGpuName} from "../runtime/gpuNames.js";
 import {sysfsGpuIdentity} from "../runtime/gpuIdentity.js";
@@ -61,13 +62,17 @@ const SUPPORTED_CPU_THERMAL_CHIPS = new Set([
 
 function _readDirectoryEntries(path, pattern = null) {
   try {
-    const directory = GLib.Dir.open(path, 0);
+    const directory = Gio.File.new_for_path(path).enumerate_children(
+      "standard::name", Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS, null);
     const entries = [];
 
-    for (let name = directory.read_name(); name !== null; name = directory.read_name()) {
-      if (!pattern || pattern.test(name)) {
-        entries.push(name);
+    try {
+      for (let info; (info = directory.next_file(null)) !== null;) {
+        const name = info.get_name();
+        if (!pattern || pattern.test(name)) entries.push(name);
       }
+    } finally {
+      directory.close(null);
     }
 
     return entries.sort();
